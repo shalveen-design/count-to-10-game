@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Count to 10 Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #f9f9f9;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    #question {
+      font-size: 24px;
+      margin: 20px;
+    }
+    .option {
+      display: inline-block;
+      margin: 10px;
+      padding: 15px 25px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .option:hover {
+      background-color: #45a049;
+    }
+    #feedback {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Count to 10!</h1>
+  <div id="question">Loading...</div>
+  <div id="options"></div>
+  <div id="feedback"></div>
+  <canvas id="fireworks"></canvas>
+
+  <!-- Sound effect placeholder -->
+  <audio id="cheer-sound" src="cheer.mp3" preload="auto"></audio>
+
+  <script>
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const feedbackEl = document.getElementById('feedback');
+
+    function newQuestion() {
+      const a = Math.floor(Math.random() * 5) + 1;
+      const b = Math.floor(Math.random() * 5) + 1;
+      const answer = a + b;
+      questionEl.textContent = `${a} + ${b} = ?`;
+      optionsEl.innerHTML = '';
+
+      let answers = [answer];
+      while (answers.length < 3) {
+        let wrong = Math.floor(Math.random() * 10) + 1;
+        if (!answers.includes(wrong)) answers.push(wrong);
+      }
+      answers.sort(() => Math.random() - 0.5);
+
+      answers.forEach(num => {
+        const btn = document.createElement('button');
+        btn.textContent = num;
+        btn.className = 'option';
+        btn.onclick = () => checkAnswer(num, answer);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected, correct) {
+      if (selected === correct) {
+        feedbackEl.textContent = '🎉 Correct! Great job!';
+        document.getElementById('cheer-sound').play();
+        launchFireworks();
+        setTimeout(newQuestion, 2000);
+      } else {
+        feedbackEl.textContent = '❌ Try again!';
+      }
+    }
+
+    // Fireworks effect
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchFireworks() {
+      for (let i = 0; i < 100; i++) {
+        particles.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          angle: Math.random() * 2 * Math.PI,
+          speed: Math.random() * 5 + 2,
+          radius: 2,
+          life: 100
+        });
+      }
+    }
+
+    function animateFireworks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, index) => {
+        p.x += Math.cos(p.angle) * p.speed;
+        p.y += Math.sin(p.angle) * p.speed;
+        p.life--;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, 2 * Math.PI);
+        ctx.fillStyle = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        ctx.fill();
+        if (p.life <= 0) particles.splice(index, 1);
+      });
+      requestAnimationFrame(animateFireworks);
+    }
+    animateFireworks();
+
+    newQuestion();
+  </script>
+</body>
+</html>
